@@ -1,3 +1,7 @@
+import type { ComponentProps } from 'react';
+
+import { ClientOnly } from '@tanstack/react-router';
+
 import {
   ThemeToggler,
   type Direction,
@@ -21,7 +25,17 @@ interface ModeToggleProps {
   direction?: Direction;
 }
 
-export function ModeToggle({ className, direction = 'ltr' }: ModeToggleProps) {
+function ModeToggleButton({ className, ...props }: ComponentProps<typeof Button>) {
+  return (
+    <Button variant="outline" size="icon" className={cn('relative', className)} {...props}>
+      <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
+      <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+      <span className="sr-only">Toggle theme</span>
+    </Button>
+  );
+}
+
+function ModeToggleClient({ className, direction = 'ltr' }: ModeToggleProps) {
   const { theme, setTheme } = useTheme();
   const resolvedTheme: Resolved =
     theme === 'system'
@@ -45,15 +59,7 @@ export function ModeToggle({ className, direction = 'ltr' }: ModeToggleProps) {
 
         return (
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button variant="outline" size="icon" className={cn('relative', className)}>
-                  <Sun className="h-[1.2rem] w-[1.2rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-                  <Moon className="absolute h-[1.2rem] w-[1.2rem] scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-                  <span className="sr-only">Toggle theme</span>
-                </Button>
-              }
-            />
+            <DropdownMenuTrigger render={<ModeToggleButton className={className} />} />
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={() => handleThemeChange('light')}>Light</DropdownMenuItem>
               <DropdownMenuItem onClick={() => handleThemeChange('dark')}>Dark</DropdownMenuItem>
@@ -63,5 +69,13 @@ export function ModeToggle({ className, direction = 'ltr' }: ModeToggleProps) {
         );
       }}
     </ThemeToggler>
+  );
+}
+
+export function ModeToggle(props: ModeToggleProps) {
+  return (
+    <ClientOnly fallback={<ModeToggleButton className={props.className} />}>
+      <ModeToggleClient {...props} />
+    </ClientOnly>
   );
 }
